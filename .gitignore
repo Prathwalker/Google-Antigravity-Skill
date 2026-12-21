@@ -1,0 +1,19 @@
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+
+# Python / Node caches inside skill scripts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+node_modules/
+
+# Secrets & temporary files
+.env
+.env.*
+*.log
+*.tmp
