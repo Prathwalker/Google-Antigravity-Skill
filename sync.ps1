@@ -1,10 +1,10 @@
 # Sync Antigravity global skills with GitHub (Windows PowerShell)
-$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Continue"
 Set-Location $PSScriptRoot
 
-$remote = git remote 2>$null
-if (-not ($remote -contains "origin")) {
-    Write-Error "No 'origin' remote configured. Run: git remote add origin <your-repo-url>"
+$remotes = git remote
+if ($LASTEXITCODE -ne 0 -or -not ($remotes -contains "origin")) {
+    Write-Error "No 'origin' remote configured. Run: git remote add origin https://Prathwalker@github.com/Prathwalker/Google-Antigravity-Skill.git"
     exit 1
 }
 
@@ -14,9 +14,9 @@ if ([string]::IsNullOrWhiteSpace($branch) -or $branch -eq "HEAD") {
 }
 
 Write-Host "Pulling latest skills from origin/$branch..." -ForegroundColor Cyan
-git fetch origin $branch 2>$null
+git fetch origin $branch
 if ($LASTEXITCODE -eq 0) {
-    $hasRemoteBranch = git rev-parse --verify "origin/$branch" 2>$null
+    git rev-parse --verify "origin/$branch" *> $null
     if ($LASTEXITCODE -eq 0) {
         git pull --rebase --autostash origin $branch
         if ($LASTEXITCODE -ne 0) {
@@ -27,6 +27,8 @@ if ($LASTEXITCODE -eq 0) {
 }
 
 git add -A
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
 $changes = git status --porcelain
 if (-not $changes) {
     Write-Host "Skills are already up to date with GitHub." -ForegroundColor Green
